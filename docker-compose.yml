@@ -1,0 +1,35 @@
+services:
+  # 1. Banco de Dados Relacional
+  postgres:
+    image: postgres:15-alpine
+    container_name: cep-postgres
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: cep_user
+      POSTGRES_PASSWORD: cep_password
+      POSTGRES_DB: cep_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # 2. Mock da API de CEP
+  wiremock:
+    image: wiremock/wiremock:3.3.1
+    container_name: cep-wiremock
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./wiremock:/home/wiremock
+
+  # 3. Emulador SQS (ElasticMQ - Mais leve, estável e com Interface Visual)
+  sqs:
+    image: softwaremill/elasticmq-native:latest
+    container_name: cep-sqs
+    ports:
+      - "9324:9324" # Porta da API da fila
+      - "9325:9325" # Porta da Interface Gráfica Web!
+    volumes:
+      - ./elasticmq.conf:/opt/elasticmq.conf
+
+volumes:
+  pgdata:
